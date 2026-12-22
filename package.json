@@ -1,7 +1,7 @@
 {
   "name": "iine-shiryoko-app",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "scripts": {
     "build": "node scripts/check.mjs",
     "dev": "wrangler dev",
