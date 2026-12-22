@@ -164,8 +164,13 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .toast.ok{background:var(--green);color:#fff}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
 .toast.on{opacity:1}
-.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.tools .btn{min-height:40px;font-size:13px;background:var(--card)}
+.htitle{flex:1 1 auto}
+.cfg{flex:none;border-radius:999px;background:var(--card);min-height:44px;padding:0 16px}
+@media(min-width:600px){.cfg{order:3}}
+.cfgrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cfgrow b{font-size:16px}
+.cfgrow i{grid-area:1/2/3/3;color:var(--sub);font-style:normal;font-size:20px}
+.cfgrow span{font-size:13px;color:var(--sub);line-height:1.5}
 .guide{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:18px 18px 8px;max-width:640px}
 .guide h2{font:800 22px "M PLUS Rounded 1c",sans-serif;margin:0 0 8px}
 .guide li{margin-bottom:6px}
@@ -219,8 +224,9 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 </head>
 <body>
 <header><div class="in hrow">
-  <div><h1>いいね資料庫</h1>
+  <div class="htitle"><h1>いいね資料庫</h1>
   <div class="meta"><span><b id="cnt">0</b> 件</span><span id="last"></span></div></div>
+  <button class="btn cfg" id="cfgOpen" type="button">設定</button>
   <div class="hright"><div class="seg" id="viewSeg" role="group" aria-label="一覧の見え方"><button type="button" data-v="list" aria-pressed="true">リスト</button><button type="button" data-v="tile" aria-pressed="false">タイル</button></div>
   <button class="addbtn" id="addTop" type="button">＋ 追加</button></div>
 </div></header>
@@ -233,7 +239,6 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
     <input id="q" class="wide" type="search" placeholder="タイトル・本文・メモから探す" aria-label="タイトル・本文・メモから探す">
   </div>
   <div class="row themes" id="themes" aria-label="テーマで絞り込む"></div>
-  <div class="tools"><button class="btn" id="setOpen" type="button">テーマ候補を編集</button><button class="btn" id="copyAll" type="button">全部コピー（控え）</button><button class="btn" id="bkOpen" type="button">バックアップ</button></div>
 </div></div>
 <main>
   <div class="notice" id="notice" hidden></div>
@@ -267,6 +272,14 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 </div></div>
 
 <button class="fab" id="addFab" type="button">＋ 追加</button>
+
+<div class="sheet" id="cfgSheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle"><div class="panel">
+  <h2 id="cfgTitle">設定</h2>
+  <button class="cfgrow" id="bkOpen" type="button"><b>バックアップ</b><i aria-hidden="true">›</i><span>画像もふくめて全部を1つのファイルに保存。あとで元に戻せます</span></button>
+  <button class="cfgrow" id="setOpen" type="button"><b>テーマの候補を編集</b><i aria-hidden="true">›</i><span>追加するときに選ぶ「テーマ」の候補を、増やしたり消したりします</span></button>
+  <button class="cfgrow" id="copyAll" type="button"><b>文章を全部コピー</b><i aria-hidden="true">›</i><span>保存したものの文章とリンクをまとめてコピー。AIやメモに貼る用です</span></button>
+  <div class="foot"><button class="btn" id="cfgClose" type="button">閉じる</button></div>
+</div></div>
 
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="panel">
   <h2 id="stTitle">テーマの候補を編集</h2>
@@ -341,7 +354,7 @@ const PURPOSES=["真似したい","参考にしたい","記事にしたい","目
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&(u.startsWith("https://")||/^\/api\/img\/[A-Za-z0-9_-]+$/.test(u))?u:"";
-const APP_VERSION="1.4.0";
+const APP_VERSION="1.4.1";
 // ---- links: X / note / Substack / その他
 const SITES={x:"X",note:"note",substack:"Substack",web:"Web"};
 function parseLink(raw){
@@ -537,7 +550,7 @@ const GUIDE=`<div class="guide"><h2>まだ投稿がありません</h2><ol>
 <li>右上か右下の「＋ 追加」を押します。</li>
 <li>リンクを貼ります。Xの投稿は本文と名前、noteとSubstackの記事はタイトル・書いた人・見出し画像が自動で入ります。足りない本文は貼り付け、画像は「写真から選ぶ」で選びます。</li>
 <li>目的とテーマを選んで「追加する」を押すと、ここに並びます。</li></ol>
-<p>テーマの候補は、上の「テーマ候補を編集」で増やしたり消したりできます。</p></div>`;
+<p>テーマの候補は、右上の「設定」→「テーマの候補を編集」で増やしたり消したりできます。</p></div>`;
 function find(id){return data().find(x=>x.postId===id)}
 $("sites").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;f.site=f.site===b.dataset.s?"":b.dataset.s;f.acct="";render()};
 $("purposes").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;f.pur=f.pur===b.dataset.p?"":b.dataset.p;render()};
@@ -724,6 +737,11 @@ $("copyAll").onclick=()=>{
   navigator.clipboard.writeText(`いいね資料庫の控え（${l.length}件・${fmtDate(new Date().toISOString())}）\n\n`+txt).then(()=>toast(`${l.length}件をコピーしました`)).catch(()=>toast("コピーできませんでした"));
 };
 
+// ---- settings menu: 中の項目を選んだら、このメニューは閉じる
+const closeCfg=()=>$("cfgSheet").classList.remove("on");
+$("cfgOpen").onclick=()=>$("cfgSheet").classList.add("on");
+$("cfgClose").onclick=closeCfg;
+$("cfgSheet").addEventListener("click",e=>{if(e.target===$("cfgSheet")||e.target.closest(".cfgrow"))closeCfg()});
 // ---- first-run guide
 const STEPS=[["ここから1件目を入れます","右上の「＋ 追加」を押すと、入力画面が開きます。","addTop"],["リンクをコピー","Xの投稿やnote・Substackの記事の共有ボタンから「リンクをコピー」。Xの画像は長押しで「写真に保存」しておきます。",null],["貼って、選んで、追加","リンクを貼ると分かる所が自動で入ります。写真と目的・テーマを選んで「追加する」を押せば完了です。",null]];
 let co=0;
@@ -748,7 +766,7 @@ function openLbUrls(list,i){
 }
 const lbGo=d=>{const t=$("lbTrack"),w=t.clientWidth;t.scrollTo({left:Math.round(t.scrollLeft/w+d)*w,behavior:"smooth"})};
 $("lbPrev").onclick=()=>lbGo(-1);$("lbNext").onclick=()=>lbGo(1);$("lbClose").onclick=()=>$("lb").classList.remove("on");
-addEventListener("keydown",e=>{if($("lb").classList.contains("on")){if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape")$("lb").classList.remove("on")}else if(e.key==="Escape"&&$("ckSheet").classList.contains("on"))closeCk();else if(e.key==="Escape"&&editing)closeSheet();else if(e.key==="Escape"&&$("coach").classList.contains("on"))endCoach(false);else if(e.key==="Escape"&&$("addSheet").classList.contains("on"))closeAdd();else if(e.key==="Escape"&&detId)backDet()});
+addEventListener("keydown",e=>{if($("lb").classList.contains("on")){if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape")$("lb").classList.remove("on")}else if(e.key==="Escape"&&$("ckSheet").classList.contains("on"))closeCk();else if(e.key==="Escape"&&editing)closeSheet();else if(e.key==="Escape"&&$("coach").classList.contains("on"))endCoach(false);else if(e.key==="Escape"&&$("addSheet").classList.contains("on"))closeAdd();else if(e.key==="Escape"&&$("cfgSheet").classList.contains("on"))closeCfg();else if(e.key==="Escape"&&detId)backDet()});
 
 
 // ---- server (Cloudflare) connection
