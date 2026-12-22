@@ -1,0 +1,21 @@
+{
+  "name": "iine-shiryoko-app",
+  "private": true,
+  "version": "1.4.0",
+  "scripts": {
+    "build": "node scripts/check.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "cloudflare": {
+    "bindings": {
+      "APP_PASSWORD": {
+        "description": "このアプリに入るための**パスワード**を、あなた自身で決めて入力してください。8文字以上で、ほかのサービスと同じものは使わないでください。"
+      }
+    }
+  }
+}

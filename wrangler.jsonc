@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "iine-shiryoko-app",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // 画面や画像の部品はサーバーを通さずに配る(無料で使える回数を減らさないため)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // 配布用の印。パスワード(APP_PASSWORD)を決めていないときは「手軽コース」になる
+  "vars": { "EDITION": "app" },
+  // しっかりコースの投稿と設定の保存先。IDを書かなくても、初回の公開で自動で作られる
+  "d1_databases": [{ "binding": "DB", "database_name": "iine-shiryoko-app-db" }],
+  // しっかりコースの画像の保存先(無料1GB)。こちらも自動で作られる
+  "kv_namespaces": [{ "binding": "IMAGES" }],
+  // 確認待ち(PR)のお試し版。本番の保存先にはつながず、手軽コース(端末の中だけに保存)として動かす
+  "previews": { "vars": { "EDITION": "app" } },
+  "observability": { "enabled": false }
+}
