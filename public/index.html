@@ -354,7 +354,7 @@ const PURPOSES=["真似したい","参考にしたい","記事にしたい","目
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&(u.startsWith("https://")||/^\/api\/img\/[A-Za-z0-9_-]+$/.test(u))?u:"";
-const APP_VERSION="1.4.1";
+const APP_VERSION="1.4.2";
 // ---- links: X / note / Substack / その他
 const SITES={x:"X",note:"note",substack:"Substack",web:"Web"};
 function parseLink(raw){
@@ -940,7 +940,7 @@ const newer=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);
 async function checkNews(){
   try{const j=await (await fetch(`https://raw.githubusercontent.com/${APP_REPO}/main/release.json`,{cache:"no-store"})).json();
     if(!/^\d+\.\d+\.\d+$/.test(j.version)||!newer(j.version,APP_VERSION)||localStorage.getItem("likes_news_seen")===j.version)return;
-    $("news").innerHTML=`<b>新しい版 ${esc(j.version)} があります</b>（いまは ${APP_VERSION}）<br>${esc(j.notes||"")}<br>自分のGitHubの「Actions」→「最新版を取り込む」で新しくできます。<br><a class="btn" href="https://github.com/${APP_REPO}#update" target="_blank" rel="noopener">更新のしかた</a><button class="btn" type="button">閉じる</button>`;
+    $("news").innerHTML=`<b>新しい版 ${esc(j.version)} があります</b>（いまは ${APP_VERSION}）<br>${esc(j.notes||"")}<br>保存したものはそのまま残ります。<br><a class="btn" href="/update.html">新しい版にする</a><button class="btn" type="button">閉じる</button>`;
     $("news").hidden=false;$("news").querySelector("button").onclick=()=>{localStorage.setItem("likes_news_seen",j.version);$("news").hidden=true};
   }catch(e){}
 }

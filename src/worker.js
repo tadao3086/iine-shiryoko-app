@@ -3,7 +3,7 @@
 // 投稿と設定は D1(DB)、画像は Workers KV(IMAGES) に保存する。
 // 注意: このファイルからは関数以外を export しない(Cloudflareで起動しなくなる)。
 
-const VERSION = "1.4.1";
+const VERSION = "1.4.2";
 const COOKIE = "iine_sess";
 const DAYS = 30;
 const MAX_IMG = 5 * 1024 * 1024;
