@@ -354,7 +354,7 @@ const PURPOSES=["真似したい","参考にしたい","記事にしたい","目
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&(u.startsWith("https://")||/^\/api\/img\/[A-Za-z0-9_-]+$/.test(u))?u:"";
-const APP_VERSION="1.4.2";
+const APP_VERSION="1.4.3";
 // ---- links: X / note / Substack / その他
 const SITES={x:"X",note:"note",substack:"Substack",web:"Web"};
 function parseLink(raw){
@@ -639,9 +639,10 @@ function drawAdd(){
   $("adThumbs").innerHTML=ad.files.map((f,i)=>`<div><img src="${esc(f.prev)}" alt=""><button type="button" data-rm="${i}" aria-label="この画像を外す">×</button></div>`).join("");
   $("adCount").textContent=ad.files.length?`${ad.files.length}枚`:"未選択";
 }
-function openAdd(){if(!ad)ad=blank();$("adWarn").textContent="";drawAdd();$("addSheet").classList.add("on");$("adUrl").focus()}
-function closeAdd(){$("addSheet").classList.remove("on")}
-function resetAdd(){ad.files.forEach(f=>URL.revokeObjectURL(f.prev));ad=blank();["adUrl","adPageTitle","adName","adHandle","adText","adMemo","adNewTheme"].forEach(i=>$(i).value="");$("adVideo").checked=false;$("adUrlHint").textContent="リンクを貼ると、分かる所が自動で入ります"}
+// 追加画面は、どの閉じ方をしたあとでも、開くたびに空から始める
+function openAdd(){resetAdd();drawAdd();$("addSheet").classList.add("on");$("adUrl").focus()}
+function closeAdd(){$("addSheet").classList.remove("on");resetAdd()}
+function resetAdd(){ad?.files.forEach(f=>URL.revokeObjectURL(f.prev));ad=blank();["adUrl","adPageTitle","adName","adHandle","adText","adMemo","adNewTheme"].forEach(i=>$(i).value="");$("adVideo").checked=false;$("adSave").disabled=false;$("adWarn").textContent="";$("adUrlHint").textContent="リンクを貼ると、分かる所が自動で入ります"}
 $("addTop").onclick=openAdd;$("addFab").onclick=openAdd;$("adCancel").onclick=closeAdd;
 $("addSheet").onclick=e=>{if(e.target===$("addSheet"))closeAdd()};
 $("adPur").onclick=e=>{const b=e.target.closest("[data-p]");if(b){ad.purposes=tog(ad.purposes,b.dataset.p);drawAdd()}};
@@ -692,9 +693,10 @@ async function shrink(file){
 }
 $("adSave").onclick=async()=>{
   adTheme();
+  const cur=ad; // 途中で閉じられたら ad が入れかわるので、保存をやめる
   const btn=$("adSave"),raw=$("adUrl").value.trim(),l=parseLink(raw);
   if(raw&&!l){$("adWarn").textContent="リンクは https:// から始まる形で入れてください";return}
-  if(ad.wait){btn.disabled=true;$("adWarn").textContent="記事の読み取りを待っています…";await Promise.race([ad.wait,new Promise(r=>setTimeout(r,8000))]);btn.disabled=false;$("adWarn").textContent=""}
+  if(ad.wait){btn.disabled=true;$("adWarn").textContent="記事の読み取りを待っています…";await Promise.race([ad.wait,new Promise(r=>setTimeout(r,8000))]);if(ad!==cur)return;btn.disabled=false;$("adWarn").textContent=""}
   const text=$("adText").value.trim(),title=$("adPageTitle").value.trim();
   const handle=($("adHandle").value.trim()||l?.handle||"").replace(/^@/,"");
   if(!text&&!title&&!ad.files.length&&!l){$("adWarn").textContent="本文・画像・リンクのどれかを入れてください";return}
@@ -706,13 +708,13 @@ $("adSave").onclick=async()=>{
   btn.disabled=true;
   try{
     if(ad.files.length){
-      for(let i=0;i<ad.files.length;i++){$("adWarn").textContent=`画像を保存中 ${i+1}/${ad.files.length}`;const a=await api.upload(await shrink(ad.files[i].file));rec.images.push({id:a.id,url:"/api/img/"+a.id})}
+      for(let i=0;i<ad.files.length;i++){$("adWarn").textContent=`画像を保存中 ${i+1}/${ad.files.length}`;const a=await api.upload(await shrink(cur.files[i].file));if(ad!==cur)return;rec.images.push({id:a.id,url:"/api/img/"+a.id})}
     }
     $("adWarn").textContent="保存中";
     await dbRef.doc("likes/"+postId).set(rec);
-    const first=!items.length;resetAdd();closeAdd();if(first)celebrate();else toast("追加しました",1);
-  }catch(e){if(e?.message==="login")return;$("adWarn").textContent=e?.message==="img"?"画像を保存できませんでした。画像なしで試すか、少し待ってからもう一度":"保存できませんでした。もう一度試してください"}
-  finally{btn.disabled=false}
+    const first=!items.length;if(ad===cur)closeAdd();if(first)celebrate();else toast("追加しました",1);
+  }catch(e){if(e?.message==="login"||ad!==cur)return;$("adWarn").textContent=e?.message==="img"?"画像を保存できませんでした。画像なしで試すか、少し待ってからもう一度":"保存できませんでした。もう一度試してください"}
+  finally{if(ad===cur)btn.disabled=false}
 };
 
 // ---- theme candidates
